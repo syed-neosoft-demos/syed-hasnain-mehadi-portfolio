@@ -2,13 +2,13 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Syed Hasnain Mehadi — Software Engineer",
+  title: "Syed Hasnain Mehadi — Senior Software Engineer | MERN Stack",
   description:
-    "Senior Software Engineer at NeoSOFT, based in Mumbai. Explore Syed Hasnain Mehadi’s work across learning platforms, healthcare, and commerce integrations.",
+    "Senior Software Engineer with 5+ years of experience in MERN stack development, React, Next.js, Node.js, TypeScript, microservices, and AWS. Based in Mumbai, India.",
   openGraph: {
-    title: "Syed Hasnain Mehadi — Software Engineer",
+    title: "Syed Hasnain Mehadi — Senior Software Engineer",
     description:
-      "Thoughtful code. Meaningful experiences. Explore my selected work.",
+      "Explore my full-stack engineering experience, technical expertise, professional projects, education, and certifications.",
     type: "website",
   },
 };
