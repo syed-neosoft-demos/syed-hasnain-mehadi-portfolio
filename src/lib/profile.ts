@@ -137,7 +137,7 @@ export const experience = [
     ],
   },
   {
-    company: "CEDCOSS Technologies",
+    company: "CEDCOSS Technologies Private Limited",
     shortName: "C",
     location: "Lucknow, Uttar Pradesh, India",
     date: "Sep 2022 – Dec 2023",
@@ -164,7 +164,7 @@ export const experience = [
     ],
   },
   {
-    company: "Websultanate Software Technologies",
+    company: "Websultanate Software Technologies Pvt Ltd",
     shortName: "W",
     location: "Lucknow, Uttar Pradesh, India",
     date: "Mar 2021 – Sep 2022",

@@ -338,6 +338,9 @@ h1 > span {
 }
 .overview-details {
   margin: 24px 0 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px 20px;
 }
 .overview-details > div {
   padding-block: 10px;
@@ -350,9 +353,9 @@ h1 > span {
   font-size: 12px;
 }
 .overview-details dd {
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 500;
-  margin: 3px 0 0 24px;
+  margin: 6px 0 0;
 }
 .overview-details svg {
   color: #6c9580;
@@ -563,7 +566,7 @@ h1 > span {
 }
 .employment-type {
   font-size: 12px;
-  color: #7d8a8b;
+  color: #63726a;
   display: block;
   margin-top: 4px;
 }
@@ -572,7 +575,7 @@ h1 > span {
   align-items: flex-start;
   gap: 5px;
   font-size: 12px;
-  color: #7a878a;
+  color: #65756d;
   margin-top: 11px;
   max-width: 205px;
 }
@@ -624,7 +627,7 @@ h1 > span {
   align-items: center;
   gap: 11px;
   font-size: 13px;
-  color: #7a878b;
+  color: #66756d;
   margin-top: 5px;
 }
 .role-meta i {
@@ -637,7 +640,7 @@ h1 > span {
   padding-left: 18px;
   margin: 18px 0;
   color: #56656d;
-  font-size: 15px;
+  font-size: 16px;
   line-height: 1.85;
 }
 .responsibility-list > li {
@@ -810,7 +813,7 @@ h1 > span {
   flex-wrap: wrap;
   gap: 4px 14px;
   font-size: 12px;
-  color: #87908d;
+  color: #68766f;
   margin-top: 7px;
 }
 .project-meta > span:first-child {
@@ -818,7 +821,7 @@ h1 > span {
 }
 .project-card > p {
   color: #647279;
-  font-size: 14px;
+  font-size: 16px;
   line-height: 1.85;
   margin-block: 15px 22px;
 }
@@ -894,7 +897,7 @@ h1 > span {
 }
 .item-date {
   font-size: 12px;
-  color: #7b8a82;
+  color: #66766d;
   display: block;
   margin-bottom: 6px;
 }
@@ -923,7 +926,7 @@ h1 > span {
   justify-content: space-between;
   gap: 15px;
   font-size: 12px;
-  color: #7b8a82;
+  color: #66766d;
   margin-bottom: 6px;
 }
 .certification-meta > span:first-child {
@@ -944,7 +947,7 @@ h1 > span {
 .credential-details {
   font-size: 12px;
   margin-top: 13px;
-  color: #87928d;
+  color: #65766b;
 }
 .credential-details summary {
   cursor: pointer;
@@ -1057,7 +1060,7 @@ h1 > span {
 }
 .site-footer p {
   font-size: 12px;
-  color: #8b979a;
+  color: #6a7870;
 }
 .site-footer a:last-child {
   font-size: 12px;

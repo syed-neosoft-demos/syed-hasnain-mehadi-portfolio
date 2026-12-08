@@ -217,11 +217,7 @@ export default function Home() {
               </div>
               <div className="overview-role">
                 <span className="current-badge">Current role</span>
-                <h2>
-                  Senior Software
-                  <br />
-                  Engineer
-                </h2>
+                <h2>Senior Software Engineer</h2>
                 <p>
                   NeoSOFT <span>· Full-time · Hybrid</span>
                 </p>
@@ -292,8 +288,8 @@ export default function Home() {
         >
           <div className="shell">
             <SectionHeading
-              eyebrow="ABOUT ME"
-              title="An engineer who sees the whole picture."
+              eyebrow="INTRODUCTION"
+              title="Software engineering across the stack."
               id="about-title"
             />
             <div className="about-grid">
@@ -360,8 +356,8 @@ export default function Home() {
           aria-labelledby="experience-title"
         >
           <SectionHeading
-            eyebrow="PROFESSIONAL EXPERIENCE"
-            title="Growing through real-world challenges."
+            eyebrow="CAREER TIMELINE"
+            title="Professional experience."
             id="experience-title"
             description="From MERN stack development to building full-stack platforms and scalable services."
           />
@@ -423,8 +419,8 @@ export default function Home() {
         >
           <div className="shell">
             <SectionHeading
-              eyebrow="TECHNICAL EXPERTISE"
-              title="The tools behind the work."
+              eyebrow="SKILLS & TECHNOLOGIES"
+              title="Technical expertise."
               id="expertise-title"
               description="Hands-on experience across the application lifecycle, from the first component to production services."
             />
@@ -458,8 +454,8 @@ export default function Home() {
           aria-labelledby="work-title"
         >
           <SectionHeading
-            eyebrow="PROJECT EXPERIENCE"
-            title="A range of products. A practical approach."
+            eyebrow="PROFESSIONAL WORK"
+            title="Projects & integrations."
             id="work-title"
             description="Education, healthcare, enterprise portals, and commerce integrations across my professional journey."
           />
@@ -538,8 +534,8 @@ export default function Home() {
         >
           <div className="shell">
             <SectionHeading
-              eyebrow="EDUCATION & CERTIFICATIONS"
-              title="A foundation for continuous learning."
+              eyebrow="LEARNING & DEVELOPMENT"
+              title="Education & certifications."
               id="education-title"
             />
             <div className="education-grid">
