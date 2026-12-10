@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import vm from "node:vm";
 import ts from "typescript";
 
@@ -12,6 +12,19 @@ const expectedUrl =
   new URL(process.env.SITE_URL || "https://syed-hasnain-mehadi.onrender.com/")
     .origin + "/";
 
+function loadDataModule(path) {
+  const code = ts.transpileModule(readFileSync(path, "utf8"), {
+    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 },
+  }).outputText;
+  const sandbox = { exports: {}, URL };
+  vm.runInNewContext(code, sandbox);
+  return sandbox.exports;
+}
+
+const { projects } = loadDataModule("src/lib/profile.ts");
+const { projectPath, getLiveProjectUrls } = loadDataModule("src/lib/projects.ts");
+assert.equal(new Set(projects.map((project) => project.id)).size, projects.length);
+
 function attributes(tag) {
   return Object.fromEntries(
     [...tag.matchAll(/([\w:-]+)="([^"]*)"/g)].map(([, key, value]) => [
@@ -19,6 +32,16 @@ function attributes(tag) {
       value,
     ]),
   );
+}
+
+function escapeHtml(value) {
+  return value.replace(/[&<>"']/g, (character) => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#x27;",
+  })[character]);
 }
 
 const metas = [...html.matchAll(/<meta\b[^>]*>/g)].map(([tag]) =>
@@ -41,6 +64,8 @@ assert.equal(meta("twitter:card"), "summary_large_image");
 assert.match(meta("robots"), /index, follow/);
 assert.doesNotMatch(meta("robots"), /noindex|nofollow/);
 assert.match(meta("googlebot"), /max-image-preview:large/);
+assert.match(meta("robots"), /max-image-preview:large/);
+assert.match(html, /<html[^>]*lang="en-IN"/);
 
 for (const [envName, metaName] of [
   ["GOOGLE_SITE_VERIFICATION", "google-site-verification"],
@@ -116,20 +141,94 @@ assert.match(robots, /Allow: \/(?:\r?\n|$)/i);
 assert.ok(robots.includes(`Sitemap: ${expectedUrl}sitemap.xml`));
 assert.doesNotMatch(robots, /Disallow: \/(?:\r?\n|$)/i);
 assert.ok(sitemap.includes(`<loc>${expectedUrl}</loc>`));
-assert.equal((sitemap.match(/<loc>/g) || []).length, 1);
+assert.equal((sitemap.match(/<loc>/g) || []).length, projects.length + 1);
 assert.doesNotMatch(sitemap, /<loc>[^<]*#/);
 
-const googleVerificationFile = "googleb007e09e91d6b98d.html";
-const verificationSource = readFileSync(`public/${googleVerificationFile}`);
-const verificationExport = readFileSync(`out/${googleVerificationFile}`);
-assert.equal(
-  verificationSource.toString().trim(),
-  `google-site-verification: ${googleVerificationFile}`,
-);
-assert.ok(
-  verificationSource.equals(verificationExport),
-  "Google verification file must be exported byte-for-byte",
-);
+const projectList = graph.find((item) => item["@type"] === "ItemList");
+assert.equal(projectList.numberOfItems, projects.length);
+assert.equal(projectList.itemListElement.length, projects.length);
+const titles = new Set([html.match(/<title>(.*?)<\/title>/s)?.[1]]);
+const descriptions = new Set([meta("description")]);
+const canonicalUrls = new Set([expectedUrl]);
+
+for (const [index, project] of projects.entries()) {
+  const path = projectPath(project);
+  const url = new URL(path, expectedUrl).href;
+  const projectHtml = readFileSync(`out${path}.html`, "utf8");
+  const projectVisibleHtml = projectHtml.replace(/<script\b[^>]*>[\s\S]*?<\/script>/g, "");
+  const projectMetas = [...projectHtml.matchAll(/<meta\b[^>]*>/g)].map(([tag]) => attributes(tag));
+  const projectMeta = (name) => projectMetas.find((item) => item.name === name || item.property === name)?.content;
+  const canonical = [...projectHtml.matchAll(/<link\b[^>]*>/g)]
+    .map(([tag]) => attributes(tag))
+    .filter((item) => item.rel === "canonical");
+  const title = projectHtml.match(/<title>(.*?)<\/title>/s)?.[1];
+  assert.ok(title?.includes(escapeHtml(project.name)), `${path}: missing project title`);
+  assert.ok(title.includes(person.name), `${path}: missing author in title`);
+  assert.ok(!titles.has(title), `${path}: duplicate title`);
+  titles.add(title);
+  assert.ok(projectMeta("description")?.includes(escapeHtml(project.company)));
+  assert.ok(!descriptions.has(projectMeta("description")), `${path}: duplicate description`);
+  descriptions.add(projectMeta("description"));
+  assert.equal(canonical.length, 1, `${path}: expected exactly one canonical`);
+  assert.equal(canonical[0].href, url, `${path}: canonical points to the wrong page`);
+  assert.ok(!canonicalUrls.has(url));
+  canonicalUrls.add(url);
+  assert.equal(projectMeta("og:url"), url);
+  assert.equal(projectMeta("og:locale"), "en_IN");
+  assert.equal(projectMeta("twitter:card"), "summary_large_image");
+  assert.equal(projectMeta("og:image"), socialUrl.href);
+  assert.equal(projectMeta("twitter:image"), socialUrl.href);
+  assert.equal(projectMeta("og:description"), projectMeta("description"));
+  assert.equal(projectMeta("twitter:description"), projectMeta("description"));
+  assert.match(projectMeta("robots"), /index, follow/);
+  assert.doesNotMatch(projectMeta("robots"), /noindex|nofollow/);
+  assert.match(projectMeta("viewport"), /width=device-width/);
+  assert.match(projectHtml, /<html[^>]*lang="en-IN"/);
+  assert.equal((projectVisibleHtml.match(/<h1\b/g) || []).length, 1);
+  assert.ok(projectVisibleHtml.includes(escapeHtml(project.description)), `${path}: overview missing from initial HTML`);
+  for (const technology of project.technologies) assert.ok(projectVisibleHtml.includes(escapeHtml(technology)));
+  assert.ok(projectVisibleHtml.includes('href="/#work"'), `${path}: missing link back to projects`);
+  assert.ok(visibleHtml.includes(`href="${path}"`), `${path}: homepage must link to the project without JavaScript`);
+  assert.ok(sitemap.includes(`<loc>${url}</loc>`), `${path}: missing from sitemap`);
+
+  const projectJsonLd = [...projectHtml.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g)]
+    .find(([, attrs]) => attributes(attrs).type === "application/ld+json");
+  assert.ok(projectJsonLd, `${path}: missing server-rendered JSON-LD`);
+  const projectGraph = JSON.parse(projectJsonLd[2])["@graph"];
+  const projectPage = projectGraph.find((item) => item["@type"] === "WebPage");
+  const work = projectGraph.find((item) => item["@type"] === "CreativeWork");
+  const breadcrumb = projectGraph.find((item) => item["@type"] === "BreadcrumbList");
+  assert.equal(projectPage.url, url);
+  assert.equal(work.name, project.name);
+  assert.equal(work.description, project.description);
+  assert.deepEqual(work.keywords, Array.from(project.technologies));
+  assert.equal(work.contributor["@id"], person["@id"]);
+  assert.equal(projectPage.mainEntity["@id"], work["@id"]);
+  assert.equal(projectPage.breadcrumb["@id"], breadcrumb["@id"]);
+  assert.deepEqual(breadcrumb.itemListElement.map((item) => item.item), [expectedUrl, url]);
+  assert.match(projectVisibleHtml, /aria-label="Breadcrumb"/);
+  assert.equal(projectList.itemListElement[index].position, index + 1);
+  assert.equal(projectList.itemListElement[index].item["@id"], work["@id"]);
+  for (const liveUrl of getLiveProjectUrls(project)) {
+    assert.ok(projectVisibleHtml.includes(`href="${escapeHtml(liveUrl)}"`), `${path}: missing live URL`);
+    assert.ok(projectPage.relatedLink.includes(liveUrl));
+  }
+}
+
+// Incomplete future edits must not create empty or unsafe outbound links.
+assert.deepEqual(Array.from(getLiveProjectUrls({ liveProjectUrl: undefined })), []);
+assert.deepEqual(Array.from(getLiveProjectUrls({ liveProjectUrl: ["", " ", "javascript:alert(1)", "https://user:password@example.org/"] })), []);
+assert.deepEqual(Array.from(getLiveProjectUrls({ liveProjectUrl: [" https://example.org/ ", "https://example.org/"] })), ["https://example.org/"]);
+
+const googleVerificationFiles = readdirSync("public")
+  .filter((filename) => /^google[a-f\d]+\.html$/.test(filename));
+assert.ok(googleVerificationFiles.includes("googleb007e09e91d6b98d.html"));
+for (const filename of googleVerificationFiles) {
+  const verificationSource = readFileSync(`public/${filename}`);
+  const verificationExport = readFileSync(`out/${filename}`);
+  assert.equal(verificationSource.toString().trim(), `google-site-verification: ${filename}`);
+  assert.ok(verificationSource.equals(verificationExport), `${filename} must be exported byte-for-byte`);
+}
 
 // Exercise the domain setting without rebuilding or relying on the current host.
 const siteCode = ts.transpileModule(readFileSync("src/lib/site.ts", "utf8"), {
@@ -172,8 +271,8 @@ for (const invalid of [
   );
 
 console.log(
-  "SEO checks passed: metadata, canonical URLs, identity graph, crawlable content, robots, sitemap, PNG preview, 404 handling, and domain portability.",
+  `SEO checks passed for the homepage and ${projects.length} project pages: unique metadata, canonicals, crawlable links, project and breadcrumb schemas, sitemap coverage, robots, social preview, 404 handling, and domain portability.`,
 );
 console.log(
-  "Google verification check passed: original verification file is available at the export root without modification.",
+  `Google verification check passed: ${googleVerificationFiles.length} verification files are available at the export root without modification.`,
 );
