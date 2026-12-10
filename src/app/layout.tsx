@@ -63,6 +63,10 @@ export default function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en-IN">
+      <meta
+        name="google-site-verification"
+        content="kkY7fu436jRr7H16utEc4HbGYEHL4iUwf7f4Itkbq-s"
+      />
       <body>{children}</body>
     </html>
   );
