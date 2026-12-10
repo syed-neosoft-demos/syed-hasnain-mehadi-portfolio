@@ -4,7 +4,8 @@ services:
     runtime: static
     buildCommand: npm install && npm run build
     staticPublishPath: out
-    routes:
-      - type: rewrite
-        source: /*
-        destination: /index.html # only for SPA-style client routing
+    envVars:
+      - key: SITE_URL
+        value: https://syed-hasnain-mehadi.onrender.com/
+    # Next.js exports real files and a 404 page; do not rewrite unknown URLs
+    # to the homepage. Existing dashboard rewrite rules must also be removed.
