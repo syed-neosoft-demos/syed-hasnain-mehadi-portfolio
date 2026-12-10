@@ -1,4 +1,12 @@
-import { certifications, education, expertise, profile } from "@/lib/profile";
+import {
+  certifications,
+  education,
+  expertise,
+  profile,
+  projects,
+  type Project,
+} from "@/lib/profile";
+import { getLiveProjectUrls, projectPath } from "@/lib/projects";
 import { absoluteUrl, profileSlug, seo } from "@/lib/site";
 
 export function getProfileStructuredData() {
@@ -19,6 +27,9 @@ export function getProfileStructuredData() {
         inLanguage: "en-IN",
         publisher: { "@id": personId },
         about: { "@id": personId },
+        mentions: projects.map((project) => ({
+          "@id": absoluteUrl(`${projectPath(project)}#project`),
+        })),
       },
       {
         "@type": "ProfilePage",
@@ -30,6 +41,18 @@ export function getProfileStructuredData() {
         isPartOf: { "@id": websiteId },
         mainEntity: { "@id": personId },
         about: { "@id": personId },
+      },
+      {
+        "@type": "ItemList",
+        "@id": absoluteUrl("#project-list"),
+        name: "Projects & integrations",
+        url: absoluteUrl("#work"),
+        numberOfItems: projects.length,
+        itemListElement: projects.map((project, index) => ({
+          "@type": "ListItem",
+          position: index + 1,
+          item: getProjectEntity(project),
+        })),
       },
       {
         "@type": "Person",
@@ -80,6 +103,76 @@ export function getProfileStructuredData() {
             recognizedBy: { "@type": "Organization", name: item.issuer },
           })),
         ],
+      },
+    ],
+  };
+}
+
+function getProjectEntity(project: Project) {
+  const url = absoluteUrl(projectPath(project));
+
+  return {
+    "@type": "CreativeWork",
+    "@id": `${url}#project`,
+    url,
+    name: project.name,
+    description: project.description,
+    genre: project.discipline,
+    keywords: project.technologies,
+    contributor: { "@id": absoluteUrl(`#${profileSlug}`) },
+  };
+}
+
+export function getProjectStructuredData(project: Project) {
+  const url = absoluteUrl(projectPath(project));
+
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebPage",
+        "@id": `${url}#webpage`,
+        url,
+        name: `${project.name} project | ${profile.name}`,
+        description: project.description,
+        inLanguage: "en-IN",
+        isPartOf: { "@id": absoluteUrl("#website") },
+        author: { "@id": absoluteUrl(`#${profileSlug}`) },
+        mainEntity: { "@id": `${url}#project` },
+        breadcrumb: { "@id": `${url}#breadcrumb` },
+        relatedLink: getLiveProjectUrls(project),
+      },
+      getProjectEntity(project),
+      {
+        "@type": "BreadcrumbList",
+        "@id": `${url}#breadcrumb`,
+        itemListElement: [
+          {
+            "@type": "ListItem",
+            position: 1,
+            name: "Portfolio",
+            item: absoluteUrl(),
+          },
+          {
+            "@type": "ListItem",
+            position: 2,
+            name: project.name,
+            item: url,
+          },
+        ],
+      },
+      {
+        "@type": "Person",
+        "@id": absoluteUrl(`#${profileSlug}`),
+        name: profile.name,
+        url: absoluteUrl(),
+        sameAs: [profile.linkedin],
+      },
+      {
+        "@type": "WebSite",
+        "@id": absoluteUrl("#website"),
+        url: absoluteUrl(),
+        name: seo.siteName,
       },
     ],
   };

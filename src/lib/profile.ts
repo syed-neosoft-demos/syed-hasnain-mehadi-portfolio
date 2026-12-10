@@ -243,6 +243,8 @@ export type Project = {
   company: string;
   technologies: string[];
   description: string;
+  // Optional: use a single URL or an array for projects with multiple portals.
+  liveProjectUrl?: string | string[];
 };
 
 export const projects: Project[] = [
@@ -253,9 +255,21 @@ export const projects: Project[] = [
     category: "Platforms",
     discipline: "ERP & school management",
     company: "NeoSOFT",
-    technologies: ["NestJS", "React.js"],
+    technologies: [
+      "NestJS",
+      "React.js",
+      "JavaScript",
+      "TypeScript",
+      "Redis",
+      "Kafka",
+      "Mongoose",
+      "MongoDB",
+      "Sequelize",
+      "GCP Cloud Storage",
+    ],
     description:
       "An ERP and school management platform, bringing education workflows into a connected web application.",
+    liveProjectUrl: "https://hubbleorion-erp.hubblehox.com/",
   },
   {
     id: "kelvin-zero",
@@ -264,9 +278,13 @@ export const projects: Project[] = [
     category: "Platforms",
     discipline: "User & admin portals",
     company: "NeoSOFT",
-    technologies: ["Next.js", "Tailwind CSS"],
+    technologies: ["Next.js", "Tailwind CSS", "Keycloak", "React"],
     description:
       "A project spanning user-facing and administrative portals, with distinct interfaces for different application users.",
+    liveProjectUrl: [
+      "https://portal.kzero.com/tenant",
+      "https://dashboard.kzero.com/",
+    ],
   },
   {
     id: "timespro",
@@ -278,6 +296,7 @@ export const projects: Project[] = [
     technologies: ["Redis", "Sequelize"],
     description:
       "An online learning platform project with Redis and Sequelize among the technologies used.",
+    liveProjectUrl: "https://learnpro-admin.timespro.com/",
   },
   {
     id: "educare",
@@ -289,6 +308,7 @@ export const projects: Project[] = [
     technologies: ["Node.js", "Redis"],
     description:
       "A hospital management application developed as part of the Educare PureHealth Learning Hub project.",
+    liveProjectUrl: "https://educareportaluat.z1.web.core.windows.net/",
   },
   {
     id: "tiktok",
@@ -300,6 +320,7 @@ export const projects: Project[] = [
     technologies: ["React.js", "CSS"],
     description:
       "A TikTok Shop integration project by CedCommerce, with a React-based frontend.",
+    liveProjectUrl: "https://tiktokshop.cifapps.com/auth/login",
   },
   {
     id: "zoho",
@@ -308,9 +329,21 @@ export const projects: Project[] = [
     category: "Integrations",
     discipline: "Inventory integration · CedCommerce",
     company: "CEDCOSS Technologies",
-    technologies: ["React.js", "CSS"],
+    technologies: [
+      "React.js",
+      "CSS",
+      "REST APIs",
+      "Node.js",
+      "Express.js",
+      "MongoDB",
+      "AWS S3",
+      "AWS Lambda",
+      "AWS SQS",
+      "AWS SNS",
+    ],
     description:
       "A Zoho Inventory integration project by CedCommerce, with a React-based frontend.",
+    liveProjectUrl: "https://zohoinventory.cifapps.com/auth/login",
   },
   {
     id: "gofest",
@@ -319,9 +352,17 @@ export const projects: Project[] = [
     category: "Platforms",
     discipline: "Web application",
     company: "Websultanate",
-    technologies: ["React.js", "REST APIs"],
+    technologies: [
+      "React.js",
+      "REST APIs",
+      "MongoDB",
+      "Node.js",
+      "Express.js",
+      "Mongoose",
+    ],
     description:
       "A web application project using React and REST APIs, completed while working at Websultanate.",
+    liveProjectUrl: "https://44.196.36.165/",
   },
   {
     id: "referrizer",
@@ -330,8 +371,17 @@ export const projects: Project[] = [
     category: "Platforms",
     discipline: "Web application",
     company: "Websultanate",
-    technologies: ["React.js", "Gatsby.js"],
+    technologies: [
+      "React.js",
+      "Gatsby.js",
+      "REST APIs",
+      "MongoDB",
+      "Node.js",
+      "Express.js",
+      "Mongoose",
+    ],
     description:
       "A web application project using React and Gatsby, associated with Websultanate.",
+    liveProjectUrl: "https://business.referrizer.com/",
   },
 ];

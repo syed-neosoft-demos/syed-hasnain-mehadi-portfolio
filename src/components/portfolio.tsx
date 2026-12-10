@@ -1,6 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import ProjectLinks from "@/components/project-links";
+import { projectPath } from "@/lib/projects";
 import {
   MapPin,
   Linkedin,
@@ -496,12 +499,9 @@ export default function Home() {
                   )}
                 </div>
                 <h3>
-                  <button
-                    onClick={() => setSelected(project)}
-                    aria-label={`View ${project.name} project details`}
-                  >
+                  <Link href={projectPath(project)}>
                     {project.name}
-                  </button>
+                  </Link>
                 </h3>
                 <div className="project-meta">
                   <span>{project.company}</span>
@@ -522,6 +522,7 @@ export default function Home() {
                     Details <span>+</span>
                   </button>
                 </div>
+                <ProjectLinks project={project} />
               </article>
             ))}
           </div>
@@ -707,6 +708,10 @@ export default function Home() {
                   <span key={technology}>{technology}</span>
                 ))}
               </div>
+              <ProjectLinks project={selected} />
+              <Link className="project-page-link" href={projectPath(selected)}>
+                Read the {selected.name} project overview
+              </Link>
               <a
                 className="button button-primary"
                 href={profile.linkedin}
